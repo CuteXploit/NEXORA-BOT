@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { OpenAICompatibleProvider } from './provider.js';
 import { buildSystemPrompt } from './persona.js';
+import { getOwnerStyle } from './styles.js';
 import { makeCanary, detectInjection, sanitizeOutput, REFUSAL } from './guard.js';
 import { CircuitBreaker, retry } from '../../utils/retry.js';
 import { UserError } from '../../utils/errors.js';
@@ -28,6 +29,10 @@ export class AiService {
   }
   get globalEnabled() {
     return this.repos.settings.getBool('ai_global', true);
+  }
+  /** Admin: AI membalas pesan biasa di chat pribadi secara otomatis (bawaan: nyala). */
+  get privateAutoReply() {
+    return this.repos.settings.getBool('autoreply_private', true);
   }
   get visionEnabled() {
     return this.env.AI_VISION;
@@ -59,10 +64,23 @@ export class AiService {
     }
   }
 
-  #systemPrompt(user, chatKey = 'default', scopeId = user.id) {
+  /** `withStyle`: sisipkan gaya bicara dari owner (hanya untuk percakapan, bukan terjemahan/rangkuman). */
+  #systemPrompt(user, chatKey = 'default', scopeId = user.id, { withStyle = false } = {}) {
     const custom = this.repos.ai.prefs.get(scopeId, 'custom_persona', '', chatKey);
     const persona = this.repos.ai.prefs.get(scopeId, 'persona', user.persona, chatKey);
-    return buildSystemPrompt({ botName: this.env.BOT_NAME, lang: user.lang, persona, custom, canary: this.canary });
+    const ownerStyle = withStyle ? getOwnerStyle(this.repos.settings) : null;
+    return buildSystemPrompt({ botName: this.env.BOT_NAME, lang: user.lang, persona, custom, ownerStyle, canary: this.canary });
+  }
+
+  /**
+   * Versi system prompt untuk pemeriksaan kebocoran: tanpa teks panduan bebas owner, supaya jawaban yang
+   * wajar mengutip info dari panduan (mis. jam buka toko) tidak salah dianggap membocorkan prompt.
+   */
+  #leakCheckPrompt(user, chatKey, scopeId) {
+    const custom = this.repos.ai.prefs.get(scopeId, 'custom_persona', '', chatKey);
+    const persona = this.repos.ai.prefs.get(scopeId, 'persona', user.persona, chatKey);
+    const own = getOwnerStyle(this.repos.settings);
+    return buildSystemPrompt({ botName: this.env.BOT_NAME, lang: user.lang, persona, custom, ownerStyle: { preset: own.preset, custom: '' }, canary: this.canary });
   }
 
   #filter(text, systemPrompt) {
@@ -88,7 +106,7 @@ export class AiService {
       this.logger.warn('permintaan ditolak: indikasi prompt injection');
       return REFUSAL;
     }
-    const system = this.#systemPrompt(user, chatKey, scopeId);
+    const system = this.#systemPrompt(user, chatKey, scopeId, { withStyle: true });
     const history = this.repos.ai.memory.recent(scopeId, {
       chatKey,
       maxTokens: this.env.AI_MEMORY_MAX_TOKENS,
@@ -104,7 +122,7 @@ export class AiService {
       ];
     }
     const res = await this.#call([{ role: 'system', content: system }, ...history, { role: 'user', content: userContent }]);
-    const answer = this.#filter(res.text, system);
+    const answer = this.#filter(res.text, this.#leakCheckPrompt(user, chatKey, scopeId));
     this.repos.ai.memory.add(scopeId, 'user', image ? `[gambar] ${q}` : q, estimateTokens(q), Date.now(), chatKey);
     this.repos.ai.memory.add(scopeId, 'assistant', answer, estimateTokens(answer), Date.now(), chatKey);
     this.repos.ai.memory.trim(scopeId, this.env.AI_MEMORY_MAX_TOKENS * 2, chatKey);

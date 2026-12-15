@@ -4,6 +4,7 @@ import { settingsRepo, adminsRepo, commandConfigRepo } from './settings.js';
 import { usageRepo, apiUsageRepo, errorsRepo } from './usage.js';
 import { outboxRepo, processedRepo } from './outbox.js';
 import { aiRepo } from './ai.js';
+import { gamesRepo } from './games.js';
 import { notesRepo, todosRepo, remindersRepo, pendingActionsRepo, userDataRepo } from './userdata.js';
 
 export function createRepos(db) {
@@ -20,6 +21,7 @@ export function createRepos(db) {
     outbox: outboxRepo(db),
     processed: processedRepo(db),
     ai: aiRepo(db),
+    games: gamesRepo(db),
     notes: notesRepo(db),
     todos: todosRepo(db),
     reminders: remindersRepo(db),

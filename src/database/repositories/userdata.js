@@ -85,6 +85,7 @@ export function userDataRepo(db) {
     ['todos', 'SELECT id, text, done, created_at FROM todos WHERE user_id = ? ORDER BY id'],
     ['reminders', 'SELECT id, text, due_at, status, created_at FROM reminders WHERE user_id = ? ORDER BY id'],
     ['usage_stats', 'SELECT day, feature, count FROM usage_stats WHERE user_id = ? ORDER BY day'],
+    ['game_scores', 'SELECT chat_key, points, wins, updated_at FROM game_scores WHERE user_id = ?'],
   ];
   return {
     export(userId) {
@@ -98,7 +99,7 @@ export function userDataRepo(db) {
       const user = db.prepare('SELECT number FROM users WHERE id = ?').get(userId);
       const counts = {};
       const tx = db.transaction(() => {
-        for (const t of ['messages', 'ai_memory', 'ai_preferences', 'notes', 'todos', 'reminders', 'usage_stats', 'pending_actions']) {
+        for (const t of ['messages', 'ai_memory', 'ai_preferences', 'notes', 'todos', 'reminders', 'usage_stats', 'game_scores', 'pending_actions']) {
           counts[t] = db.prepare(`DELETE FROM ${t} WHERE user_id = ?`).run(userId).changes;
         }
         if (user) {

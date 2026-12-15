@@ -1,5 +1,6 @@
 import { UserError } from '../../utils/errors.js';
 import { parseOnOff } from '../../utils/menu.js';
+import { describeStyle } from '../../services/ai/styles.js';
 
 export default {
   name: 'config',
@@ -22,7 +23,7 @@ export default {
     if (!sub) {
       const overrides = app.repos.commandConfig.all();
       ctx.reply(
-        `*Konfigurasi*\n• Mode akses: ${app.repos.settings.get('access_mode', ctx.env.ACCESS_MODE)}\n• Maintenance: ${app.repos.settings.getBool('maintenance', false) ? 'ON' : 'off'}\n• AI global: ${app.ai.globalEnabled ? 'on' : 'OFF'}\n• Awalan: ${prefix}\n• Zona waktu: ${ctx.env.BOT_TZ}\n` +
+        `*Konfigurasi*\n• Mode akses: ${app.repos.settings.get('access_mode', ctx.env.ACCESS_MODE)}\n• Maintenance: ${app.repos.settings.getBool('maintenance', false) ? 'ON' : 'off'}\n• AI global: ${app.ai.globalEnabled ? 'on' : 'OFF'}\n• Auto-reply chat pribadi: ${app.ai.privateAutoReply ? 'on' : 'OFF'}\n• Gaya bot: ${describeStyle(app.repos.settings)}\n• Awalan: ${prefix}\n• Zona waktu: ${ctx.env.BOT_TZ}\n` +
           `• Retensi pesan: ${ctx.env.MESSAGE_RETENTION_DAYS} hari\n\n*Override command*\n` +
           (overrides.length
             ? overrides.map((o) => `• ${o.command}: ${[o.enabled === 0 ? 'NONAKTIF' : null, o.access ? `akses=${o.access}` : null, o.cooldown != null ? `cooldown=${o.cooldown}s` : null, o.daily_limit != null ? `batas=${o.daily_limit}/hari` : null].filter(Boolean).join(', ') || 'default'}`).join('\n')

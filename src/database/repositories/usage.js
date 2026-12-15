@@ -10,6 +10,9 @@ export function usageRepo(db) {
       const r = db.prepare('SELECT count FROM usage_stats WHERE day = ? AND feature = ? AND user_id = ?').get(day, feature, userId);
       return r ? r.count : 0;
     },
+    resetUserFeature(day, feature, userId) {
+      return db.prepare('DELETE FROM usage_stats WHERE day = ? AND feature = ? AND user_id = ?').run(day, feature, userId).changes;
+    },
     dayTotals: (day) =>
       db.prepare('SELECT feature, SUM(count) AS count, COUNT(DISTINCT user_id) AS users FROM usage_stats WHERE day = ? GROUP BY feature ORDER BY count DESC').all(day),
     userDay: (day, userId) =>

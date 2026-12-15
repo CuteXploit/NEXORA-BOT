@@ -83,13 +83,14 @@ export class CommandRegistry {
   }
 
   /** Daftar command per kategori; kategori ADMIN hanya untuk admin. */
-  grouped({ isAdmin = false, repos = null } = {}) {
+  grouped({ isAdmin = false, repos = null, includeDisabled = false } = {}) {
     const out = [];
     for (const cat of CATEGORIES) {
       if (cat === 'ADMIN' && !isAdmin) continue;
       const items = this.commands
         .filter((c) => c.category === cat && !c.hidden)
-        .filter((c) => !repos || this.effective(c, repos).enabled)
+        .filter((c) => includeDisabled || !repos || this.effective(c, repos).enabled)
+        .map((c) => ({ ...c, _disabled: !!repos && !this.effective(c, repos).enabled }))
         .sort((a, b) => a.name.localeCompare(b.name));
       if (items.length) out.push({ category: cat, commands: items });
     }

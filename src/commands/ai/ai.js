@@ -16,6 +16,10 @@ export default {
       const sub = parseOnOff(ctx.args[0]);
       if (ctx.args.length === 1 && sub !== null) {
         app.ai.assertAvailable();
+        if (sub && !ctx.msg.isGroup && !app.ai.privateAutoReply) {
+          ctx.reply(`🤖 Auto-reply di chat pribadi sedang dinonaktifkan admin. Anda tetap bisa bertanya dengan *${prefix}ai <pertanyaan>*.`);
+          return;
+        }
         app.repos.ai.prefs.set(ctx.aiScopeId, 'enabled', sub ? '1' : '0', ctx.aiChatKey);
         ctx.reply(
           sub

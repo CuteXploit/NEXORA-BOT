@@ -11,7 +11,7 @@ export default {
   async run(ctx) {
     const { app } = ctx;
     const prefix = app.env.COMMAND_PREFIX;
-    const groups = app.registry.grouped({ isAdmin: ctx.isAdmin, repos: app.repos });
+    const groups = app.registry.grouped({ isAdmin: ctx.isAdmin, repos: app.repos, includeDisabled: true });
     const arg = ctx.args[0]?.toUpperCase();
 
     if (arg && arg !== 'ALL') {

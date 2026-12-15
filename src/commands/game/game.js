@@ -1,13 +1,4 @@
 import { chatCard } from '../../utils/chatDesign.js';
-const sessions = new Map();
-const QUIZ = [
-  { q: 'Apa ibu kota Indonesia?', a: ['jakarta'] },
-  { q: 'Planet apa yang dikenal sebagai Planet Merah?', a: ['mars'] },
-  { q: 'Berapa hasil 9 × 7?', a: ['63'] },
-  { q: 'Apa nama proses tumbuhan membuat makanan dengan bantuan cahaya?', a: ['fotosintesis'] },
-  { q: 'Hewan darat tercepat di dunia adalah?', a: ['cheetah', 'citah'] },
-  { q: 'Apa satuan dasar arus listrik?', a: ['ampere', 'amp'] },
-];
 
 export default {
   name: 'game',
@@ -18,19 +9,38 @@ export default {
   cooldown: 2,
   feature: 'game',
   async run(ctx) {
-    const prefix = ctx.env.COMMAND_PREFIX;
-    ctx.reply(chatCard('Game Center', [
-      'Pilih permainan yang ingin kamu mulai!', '',
-      '🧠 *1. KUIS CEPAT*',
-      `┃ Mulai : *${prefix}quiz*`,
-      `┃ Jawab : *${prefix}jawab <jawaban>*`, '',
-      '🔢 *2. TEBAK ANGKA*',
-      `┃ Mulai : *${prefix}tebakangka*`,
-      `┃ Tebak : *${prefix}tebakangka <angka>*`, '',
-      '👥 Bisa dimainkan bergantian oleh anggota grup. Permainan ini hanya untuk hiburan, tanpa taruhan atau uang sungguhan.'
-    ].join('\n'), { icon: '🎮' }));
+    const p = ctx.env.COMMAND_PREFIX;
+    ctx.reply(
+      chatCard(
+        'Game Center',
+        [
+          '*🧠 TEBAK & KUIS* (jawab dengan ' + `*${p}jawab*)`,
+          `┃ *${p}quiz* [kategori] — kuis ${'umum, sains, geografi, sejarah, teknologi, matematika'}`,
+          `┃ *${p}tebakbendera* — tebak negara dari emoji bendera`,
+          `┃ *${p}peribahasa* — lengkapi peribahasa`,
+          `┃ *${p}tebakan* — tebak-tebakan klasik`,
+          `┃ *${p}acakkata* — susun huruf yang diacak`,
+          `┃ *${p}mtk* [mudah|sedang|sulit] — hitung cepat`,
+          '',
+          '*🎯 PERMAINAN LANGSUNG*',
+          `┃ *${p}tebakangka* [mudah|sedang|sulit] — tebak angka rahasia`,
+          `┃ *${p}hangman* — tebak kata per huruf (6 nyawa)`,
+          `┃ *${p}wordle* — tebak kata 5 huruf, 6 kesempatan`,
+          `┃ *${p}xo* — tic-tac-toe lawan bot`,
+          `┃ *${p}suit* <batu|gunting|kertas> — lawan bot`,
+          '',
+          '*🎉 SERU-SERUAN*',
+          `┃ *${p}truth* / *${p}dare* — tantangan untuk grup`,
+          `┃ *${p}dadu* [jumlah] • *${p}koin* • *${p}pilih* a, b, c`,
+          '',
+          '*🛟 BANTUAN & SKOR*',
+          `┃ *${p}hint* — petunjuk • *${p}nyerah* — akhiri game`,
+          `┃ *${p}top* — papan skor`,
+          '',
+          '👥 Di grup, semua anggota bisa ikut menjawab. Game hanya untuk hiburan, tanpa taruhan atau uang sungguhan.',
+        ].join('\n'),
+        { icon: '🎮' },
+      ),
+    );
   },
 };
-
-export function gameSessions() { return sessions; }
-export function quizQuestions() { return QUIZ; }

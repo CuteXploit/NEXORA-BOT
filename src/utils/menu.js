@@ -18,7 +18,11 @@ export function commandLine(cmd, prefix) {
 
 export function formatCategory(group, prefix) {
   const title = TITLES[group.category] || group.category.replaceAll('_', ' ');
-  const lines = group.commands.map((cmd) => commandLine(cmd, prefix));
+  const lines = group.commands.map((cmd) => {
+    const line = commandLine(cmd, prefix);
+    const enabled = !cmd._disabled;
+    return enabled ? line : `${line}\n┃    ⚪ _dinonaktifkan admin_`;
+  });
   return [
     `╭━━〔 ${categoryIcon(group.category)} *${title}* 〕`,
     `┃  _${group.commands.length} fitur tersedia_`,

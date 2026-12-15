@@ -38,6 +38,12 @@ export function createMessageHandler(app) {
     mctx.reply(mctx.t('error_generic'));
   }
 
+  /** Auto-reply AI di chat pribadi: saklar admin menyala, AI siap, dan pengguna tidak memilih .ai off. */
+  function privateAutoActive(user) {
+    if (!app.ai.privateAutoReply || !app.ai.configured || !app.ai.globalEnabled) return false;
+    return repos.ai.prefs.get(user.id, 'enabled', null, 'default') !== '0';
+  }
+
   async function execute(mctx, command) {
     mctx.command = command;
     const feature = registry.featureOf(command);
@@ -63,6 +69,13 @@ export function createMessageHandler(app) {
     if (msg.type === 'other') {
       logger.debug({ type: msg.rawType }, 'tipe pesan tidak didukung diabaikan');
       return;
+    }
+
+    // --- grup yang dimatikan admin (.bot off): abaikan semuanya kecuali .bot on dari admin ---
+    if (msg.isGroup && repos.settings.getBool(`group_muted:${msg.chatId}`, false)) {
+      const txt = (msg.text || '').trim();
+      const cmd = msg.type === 'text' && txt.startsWith(env.COMMAND_PREFIX) ? registry.resolve(txt)?.command : null;
+      if (!(cmd?.name === 'bot' && app.notifier.isAdmin(msg.from))) return;
     }
 
     // --- pengguna & riwayat ---
@@ -103,7 +116,10 @@ export function createMessageHandler(app) {
 
     // --- sambutan pertama ---
     if (isFirst) {
-      mctx.reply(t(user.lang, 'welcome', { name: msg.name ? ` ${msg.name}` : '', bot: env.BOT_NAME, purpose: env.BOT_PURPOSE }));
+      mctx.reply(
+        t(user.lang, 'welcome', { name: msg.name ? ` ${msg.name}` : '', bot: env.BOT_NAME, purpose: env.BOT_PURPOSE }) +
+          (!msg.isGroup && privateAutoActive(user) ? `\n\n${t(user.lang, 'ai_auto_note')}` : ''),
+      );
       user = repos.users.update(user.id, { welcomed_at: now });
       mctx.user = user;
     }
@@ -122,8 +138,14 @@ export function createMessageHandler(app) {
           return execute(mctx, stt);
         }
       }
-      const aiOn = repos.ai.prefs.get(msg.isGroup ? 0 : user.id, 'enabled', '0', msg.isGroup ? msg.chatId : 'default') === '1';
-      const groupAutoReply = Boolean(msg.isGroup && repos.ai.prefs.get(0, 'auto_reply', '0', msg.chatId) === '1');
+      // Grup: mode AI hanya aktif jika dinyalakan (.ai on). Chat pribadi: auto-reply aktif secara bawaan selama admin
+      // tidak mematikannya (.autoreply pribadi off) dan pengguna belum memilih .ai off.
+      const aiPref = repos.ai.prefs.get(msg.isGroup ? 0 : user.id, 'enabled', null, msg.isGroup ? msg.chatId : 'default');
+      const aiOn = msg.isGroup ? aiPref === '1' : privateAutoActive(user);
+      const groupAutoReplyPref = msg.isGroup ? repos.ai.prefs.get(0, 'auto_reply', null, msg.chatId) : null;
+      const groupAutoReply = Boolean(msg.isGroup && (groupAutoReplyPref === null
+        ? repos.settings.getBool('autoreply_groups', false)
+        : groupAutoReplyPref === '1'));
       const groupMention = Boolean(msg.isGroup && msg.botMentioned);
       if (groupAutoReply && !app.ai.globalEnabled) return; // admin mematikan AI global: jangan spam error ke grup
       if ((aiOn || groupMention || groupAutoReply) && msg.type === 'text' && text) {
