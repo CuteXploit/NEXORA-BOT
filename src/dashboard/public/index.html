@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Dashboard WhatsApp</title>
+  <link rel="stylesheet" href="/dashboard/assets/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="dot" aria-hidden="true"></span><strong id="botName">Dashboard WhatsApp</strong></div>
+    <div class="top-right">
+      <span id="pill" class="pill pill-off">Disconnected</span>
+      <button id="signout" class="btn btn-ghost" hidden>Keluar</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="loginView" class="card login" hidden>
+      <h1>Masuk admin</h1>
+      <p class="muted">Masukkan <code>ADMIN_API_TOKEN</code> dari file <code>.env</code>.</p>
+      <form id="loginForm" autocomplete="off">
+        <label for="token">Token admin</label>
+        <input id="token" type="password" required minlength="8" autocomplete="current-password" spellcheck="false">
+        <p id="loginErr" class="err" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Masuk</button>
+      </form>
+    </section>
+
+    <div id="appView" class="grid" hidden>
+      <section class="card conn">
+        <h2>Koneksi WhatsApp</h2>
+        <div id="qrBox" class="qrbox" aria-live="polite">
+          <div id="qrIdle" class="qr-msg"></div>
+          <img id="qrImg" alt="QR Code WhatsApp Web" width="280" height="280" hidden>
+        </div>
+        <div id="qrBar" class="bar" hidden><i id="qrFill"></i></div>
+        <p id="hint" class="muted center"></p>
+        <p id="errLine" class="err center" hidden></p>
+        <div class="actions">
+          <button id="btnConnect" class="btn btn-primary">Hubungkan WhatsApp</button>
+          <button id="btnDisconnect" class="btn">Putuskan Koneksi</button>
+          <button id="btnLogout" class="btn btn-danger">Logout</button>
+        </div>
+        <p id="notWeb" class="warn" hidden>Adapter saat ini bukan <code>baileys</code>. Setel <code>ADAPTER=baileys</code> di <code>.env</code> lalu jalankan ulang bot.</p>
+      </section>
+
+      <section class="card info">
+        <h2>Informasi</h2>
+        <dl>
+          <dt>Nomor terhubung</dt><dd id="infoNumber">—</dd>
+          <dt>Nama akun</dt><dd id="infoName">—</dd>
+          <dt>Adapter</dt><dd id="infoAdapter">—</dd>
+          <dt>Aktif sejak</dt><dd id="infoUptime">—</dd>
+          <dt>Pengguna / pesan</dt><dd id="infoCounts">—</dd>
+        </dl>
+        <ol class="steps">
+          <li>Klik <b>Hubungkan WhatsApp</b>.</li>
+          <li>Di HP: WhatsApp › Perangkat tertaut › Tautkan perangkat.</li>
+          <li>Pindai QR di atas sebelum habis waktu.</li>
+          <li>Status berubah menjadi <b>Connected</b>, lalu kirim pesan ke nomor ini.</li>
+        </ol>
+      </section>
+
+      <section class="card log">
+        <h2>Aktivitas koneksi</h2>
+        <ul id="activity" class="list"></ul>
+      </section>
+
+      <section class="card log wide">
+        <h2>Pesan masuk &amp; keluar</h2>
+        <ul id="messages" class="list"></ul>
+      </section>
+    </div>
+  </main>
+  <script src="/dashboard/assets/app.js" defer></script>
+</body>
+</html>
